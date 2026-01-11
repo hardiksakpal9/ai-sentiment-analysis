@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # The AI Backend
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    networks:
+      - ai_network
+
+  # The Frontend UI
+  frontend:
+    image: python:3.9-slim
+    working_dir: /app
+    volumes:
+      - ./app_ui.py:/app/app_ui.py
+    command: >
+      sh -c "pip install streamlit requests && streamlit run app_ui.py --server.port 8501"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    networks:
+      - ai_network
+
+networks:
+  ai_network:
+    driver: bridge
